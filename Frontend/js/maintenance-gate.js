@@ -2,15 +2,13 @@
 
 /*
  * SELFII UNIVERSE MAINTENANCE GATE
- * Only SELFII Tees and password recovery remain accessible.
+ * Only SELFII Tees remains accessible.
  */
 
-const MAINTENANCE_MODE = false;
+const MAINTENANCE_MODE = true;
 
 const allowedDuringMaintenance = [
-    "selfiitees.html",
-    "forgot-password.html",
-    "reset-password.html"
+    "selfiitees.html"
 ];
 
 const currentPage = window.location.pathname
