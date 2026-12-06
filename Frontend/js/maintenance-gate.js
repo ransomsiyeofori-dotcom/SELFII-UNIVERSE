@@ -94,6 +94,21 @@ if (
             to { transform: rotate(360deg); }
         }
 
+        @media (max-width: 480px) {
+            html.selfii-preloading body::before {
+                width: auto;
+                left: 24px;
+                right: 24px;
+                box-sizing: border-box;
+                white-space: pre-wrap;
+                font-size: clamp(12px, 3.5vw, 16px);
+                letter-spacing: clamp(0.5px, 0.4vw, 2px);
+                line-height: 2;
+                overflow-wrap: anywhere;
+                word-break: normal;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             html.selfii-preloading::after {
                 animation: none;

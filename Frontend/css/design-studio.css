@@ -325,18 +325,6 @@
     object-position: center;
 }
 
-.studio-product-mockup #studioArtworkPreview {
-    position: absolute;
-    z-index: 2;
-    transform: translate(-50%, -50%);
-    max-width: none;
-    max-height: 180px;
-    height: auto;
-    object-fit: contain;
-    border-radius: 0;
-    pointer-events: none;
-}
-
 @media (max-width: 520px) {
     .studio-product-mockup {
         height: 300px;
@@ -350,29 +338,8 @@
 /* SELFII PRINTING METHOD PREVIEW EFFECTS */
 
 /* DTG: softer, fabric-blended appearance */
-.studio-product-mockup #studioArtworkPreview.studio-print-dtg {
-    opacity: 0.90;
-    mix-blend-mode: screen;
-    filter: contrast(0.96) saturate(0.92);
-}
-
 /* Screen printing: stronger, defined print */
-.studio-product-mockup #studioArtworkPreview.studio-print-screen-print {
-    opacity: 0.96;
-    mix-blend-mode: normal;
-    filter: contrast(1.12) saturate(1.08);
-}
-
 /* Embroidery: subtle raised, stitched-looking appearance */
-.studio-product-mockup #studioArtworkPreview.studio-print-embroidery {
-    opacity: 0.95;
-    mix-blend-mode: screen;
-    filter:
-        drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.18))
-        drop-shadow(-1px -1px 0 rgba(0, 0, 0, 0.35))
-        drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.25));
-}
-
 /* SELFII CANVAS-BASED GARMENT PREVIEW */
 #studioProductImage {
     display: none;
@@ -691,53 +658,6 @@
 }
 
 
-/* SELFII interactive 3D T-shirt preview */
-#studio3DViewer {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    width: 100%;
-    height: 100%;
-    min-height: 300px;
-    overflow: hidden;
-    background: #202020;
-    touch-action: none;
-}
-
-#studio3DViewer[hidden] {
-    display: none;
-}
-
-#studio3DViewer canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    outline: none;
-}
-
-#studio3DViewer .studio-3d-status {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 5;
-    color: #eee;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 7px 10px;
-    border-radius: 4px;
-    font: 12px Arial, sans-serif;
-    pointer-events: none;
-}
-
-
-/* SELFII: keep inactive 3D product viewers completely hidden. */
-#studio3DViewer[hidden],
-#studio3DMugViewer[hidden],
-#studio3DCapViewer[hidden] {
-    display: none !important;
-}
-
-
-/* Hide the old 2D preview canvas whenever a 3D product is selected. */
 #studioPreviewCanvas[hidden] {
     display: none !important;
 }
@@ -757,7 +677,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
 }
 

@@ -25,12 +25,42 @@
     const galleryStatus = document.getElementById("studioGalleryStatus");
 
     const galleryProducts = [
-        { name: "T-shirt", image: "studioGalleryTshirt", status: "studioGalleryTshirtStatus", api: "SELFII_3D_TSHIRT", viewer: "studio3DViewer" },
-        { name: "Cap", image: "studioGalleryCap", status: "studioGalleryCapStatus", api: "SELFII_3D_CAP", viewer: "studio3DCapViewer" },
-        { name: "Mug", image: "studioGalleryMug", status: "studioGalleryMugStatus", api: "SELFII_3D_MUG", viewer: "studio3DMugViewer" },
-        { name: "Picture Frame", image: "studioGalleryFrame", status: "studioGalleryFrameStatus", api: "SELFII_3D_FRAME", viewer: "studio3DFrameViewer" },
-        { name: "Tote bag", image: "studioGalleryTote", status: "studioGalleryToteStatus", api: "SELFII_3D_TOTE", viewer: "studio3DToteViewer" },
-        { name: "Pillow", image: "studioGalleryPillow", status: "studioGalleryPillowStatus", api: "SELFII_3D_PILLOW", viewer: "studio3DPillowViewer" }
+        {
+            name: "T-shirt",
+            image: "studioGalleryTshirt",
+            status: "studioGalleryTshirtStatus",
+            src: "../assets/images/01-black-tshirt.png"
+        },
+        {
+            name: "Cap",
+            image: "studioGalleryCap",
+            status: "studioGalleryCapStatus",
+            src: "../assets/images/02-navy-baseball-cap.png"
+        },
+        {
+            name: "Mug",
+            image: "studioGalleryMug",
+            status: "studioGalleryMugStatus",
+            src: "../assets/images/03-white-ceramic-mug.png"
+        },
+        {
+            name: "Picture Frame",
+            image: "studioGalleryFrame",
+            status: "studioGalleryFrameStatus",
+            src: "../assets/images/04-black-picture-frame.png"
+        },
+        {
+            name: "Tote bag",
+            image: "studioGalleryTote",
+            status: "studioGalleryToteStatus",
+            src: "../assets/images/05-natural-canvas-tote.png"
+        },
+        {
+            name: "Pillow",
+            image: "studioGalleryPillow",
+            status: "studioGalleryPillowStatus",
+            src: "../assets/images/06-white-square-pillow.png"
+        }
     ];
 
     if (
@@ -40,6 +70,10 @@
         console.error("SELFII Design Studio: Required elements are missing.");
         return;
     }
+
+    const fabricLightingMap = new Image();
+    fabricLightingMap.src =
+        "../assets/images/displacement/tshirt-fabric-lighting.png";
 
     const context = canvas.getContext("2d");
 
@@ -59,6 +93,170 @@
         "Left chest": { x: 0.60, y: 0.39, width: 0.12 },
         "Full front": { x: 0.50, y: 0.49, width: 0.37 }
     };
+
+    // Printable areas measured from the six static product mockups.
+    // Coordinates are percentages of the original mockup image.
+    const productPrintAreas = {
+        "T-shirt": {
+            left: 0.30, right: 0.75,
+            top: 0.25, bottom: 0.45
+        },
+        "Cap": {
+            left: 0.26, right: 0.74,
+            top: 0.29, bottom: 0.53
+        },
+        "Mug": {
+            left: 0.10, right: 0.62,
+            top: 0.27, bottom: 0.83
+        },
+        "Picture Frame": {
+            left: 0.25, right: 0.80,
+            top: 0.17, bottom: 0.80
+        },
+        "Tote bag": {
+            left: 0.14, right: 0.86,
+            top: 0.35, bottom: 0.85
+        },
+        "Pillow": {
+            left: 0.10, right: 0.90,
+            top: 0.10, bottom: 0.90
+        }
+    };
+
+    function drawArtworkInArea(targetContext, artwork, productName, bounds) {
+        if (!artwork || !artwork.naturalWidth || !artwork.naturalHeight) {
+            return;
+        }
+
+        const area = productPrintAreas[productName] || {
+            left: 0.325,
+            right: 0.675,
+            top: 0.325,
+            bottom: 0.675
+        };
+
+        const areaX = bounds.x + bounds.width * area.left;
+        const areaY = bounds.y + bounds.height * area.top;
+        const areaWidth = bounds.width * (area.right - area.left);
+        const areaHeight = bounds.height * (area.bottom - area.top);
+
+        // Preserve the original T-shirt sizing.
+        // Fill the printable area on all other products.
+        const scale = productName === "T-shirt"
+            ? Math.min(
+                areaWidth / artwork.naturalWidth,
+                areaHeight / artwork.naturalHeight
+            ) * 1.30
+            : productName === "Mug"
+                ? (areaWidth / artwork.naturalWidth) * 1.08
+                : productName === "Tote bag"
+                    ? Math.min(
+                        areaWidth / artwork.naturalWidth,
+                        areaHeight / artwork.naturalHeight
+                    ) * 0.85
+                    : productName === "Pillow"
+                        ? Math.min(
+                            areaWidth / artwork.naturalWidth,
+                            areaHeight / artwork.naturalHeight
+                        ) * 0.75
+                        : Math.max(
+                            areaWidth / artwork.naturalWidth,
+                            areaHeight / artwork.naturalHeight
+                        );
+
+        targetContext.save();
+        targetContext.beginPath();
+
+        if (productName === "T-shirt") {
+            targetContext.rect(
+                areaX,
+                areaY - areaHeight * 0.15,
+                areaWidth,
+                areaHeight * 1.30
+            );
+        } else {
+            targetContext.rect(
+                areaX,
+                areaY,
+                areaWidth,
+                areaHeight
+            );
+        }
+
+        targetContext.clip();
+
+        const width = artwork.naturalWidth * scale;
+        const height = artwork.naturalHeight * scale *
+            (productName === "T-shirt" ? 1.20 : 1);
+        const x = areaX + (areaWidth - width) / 2 -
+            (productName === "Mug" ? areaWidth * 0.03 :
+             productName === "Tote bag" ? areaWidth * 0.05 :
+             productName === "Pillow" ? areaWidth * 0.03 : 0);
+        const y = areaY + (areaHeight - height) / 2 +
+            (productName === "Tote bag" ? areaHeight * 0.05 : 0);
+
+        if (productName === "T-shirt") {
+            // Draw the original artwork directly to preserve its sharpness.
+            targetContext.drawImage(artwork, x, y, width, height);
+
+            if (fabricLightingMap.complete &&
+                fabricLightingMap.naturalWidth > 0) {
+                let lightingCanvas;
+
+                try {
+                    const resolution = 512;
+                    lightingCanvas = document.createElement("canvas");
+                    lightingCanvas.width = resolution;
+                    lightingCanvas.height = resolution;
+
+                    const lightingContext = lightingCanvas.getContext("2d");
+
+                    if (lightingContext) {
+                        // Build a low-resolution lighting layer.
+                        lightingContext.drawImage(
+                            fabricLightingMap,
+                            0, 0, resolution, resolution
+                        );
+
+                        // Keep the lighting effect inside the artwork shape.
+                        lightingContext.globalCompositeOperation =
+                            "destination-in";
+
+                        lightingContext.drawImage(
+                            artwork,
+                            0, 0, resolution, resolution
+                        );
+
+                        // Blend fabric highlights and shadows into the print.
+                        targetContext.save();
+                        targetContext.globalAlpha = 0.28;
+                        targetContext.globalCompositeOperation = "soft-light";
+
+                        targetContext.drawImage(
+                            lightingCanvas,
+                            x, y, width, height
+                        );
+
+                        targetContext.restore();
+                    }
+                } catch (error) {
+                    console.warn(
+                        "T-shirt fabric lighting could not be applied.",
+                        error
+                    );
+                } finally {
+                    if (lightingCanvas) {
+                        lightingCanvas.width = 1;
+                        lightingCanvas.height = 1;
+                    }
+                }
+            }
+        } else {
+            targetContext.drawImage(artwork, x, y, width, height);
+        }
+
+        targetContext.restore();
+    }
 
     const methodLabels = {
         "dtg": "DTG printing",
@@ -147,71 +345,63 @@
         });
     }
 
-    function showGalleryProductViewer(activeViewerId) {
-        galleryProducts.forEach((product) => {
-            const viewer = document.getElementById(product.viewer);
-            if (!viewer) return;
-
-            const visible = product.viewer === activeViewerId;
-            viewer.hidden = !visible;
-            viewer.style.display = visible ? "block" : "none";
-        });
-    }
-
-    function waitForAnimationFrame() {
-        return new Promise(resolve => requestAnimationFrame(resolve));
-    }
-
-    async function makeSmallThumbnail(dataURL) {
-        if (!dataURL) return null;
-
-        const sourceImage = new Image();
-
-        try {
-            await new Promise((resolve, reject) => {
-                sourceImage.onload = resolve;
-                sourceImage.onerror = reject;
-                sourceImage.src = dataURL;
-            });
-
-            const maxDimension = 360;
-            const scale = Math.min(
-                1,
-                maxDimension / Math.max(
-                    sourceImage.naturalWidth,
-                    sourceImage.naturalHeight
-                )
-            );
-
-            const width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
-            const height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
-
-            const thumbnailCanvas = document.createElement("canvas");
-            thumbnailCanvas.width = width;
-            thumbnailCanvas.height = height;
-
-            const thumbnailContext = thumbnailCanvas.getContext("2d");
-
-            if (!thumbnailContext) return null;
-
-            thumbnailContext.drawImage(sourceImage, 0, 0, width, height);
-
-            const blob = await new Promise(resolve => {
-                thumbnailCanvas.toBlob(resolve, "image/jpeg", 0.78);
-            });
-
-            thumbnailCanvas.width = 1;
-            thumbnailCanvas.height = 1;
-            sourceImage.src = "";
-
-            if (!blob) return null;
-
-            return URL.createObjectURL(blob);
-        } catch (error) {
-            sourceImage.src = "";
-            console.error("SELFII: Could not create gallery thumbnail:", error);
-            return null;
+    async function makeSmallThumbnail(mockupSrc, productName) {
+        if (!previewImage.complete || !previewImage.naturalWidth) {
+            throw new Error("Uploaded artwork is not ready.");
         }
+
+        const mockupImage = new Image();
+
+        await new Promise((resolve, reject) => {
+            mockupImage.onload = resolve;
+            mockupImage.onerror = reject;
+            mockupImage.src = mockupSrc;
+        });
+
+        const maxDimension = 360;
+        const scale = Math.min(
+            1,
+            maxDimension / Math.max(
+                mockupImage.naturalWidth,
+                mockupImage.naturalHeight
+            )
+        );
+
+        const width = Math.max(1, Math.round(mockupImage.naturalWidth * scale));
+        const height = Math.max(1, Math.round(mockupImage.naturalHeight * scale));
+
+        const thumbnailCanvas = document.createElement("canvas");
+        thumbnailCanvas.width = width;
+        thumbnailCanvas.height = height;
+
+        const thumbnailContext = thumbnailCanvas.getContext("2d");
+
+        if (!thumbnailContext) {
+            throw new Error("Could not create thumbnail canvas.");
+        }
+
+        thumbnailContext.drawImage(mockupImage, 0, 0, width, height);
+
+        drawArtworkInArea(thumbnailContext, previewImage, productName, {
+            x: 0,
+            y: 0,
+            width,
+            height
+        });
+
+        const blob = await new Promise(resolve => {
+            thumbnailCanvas.toBlob(resolve, "image/jpeg", 0.78);
+        });
+
+        thumbnailCanvas.width = 1;
+        thumbnailCanvas.height = 1;
+        mockupImage.src = "";
+
+        if (!blob) {
+            throw new Error("Could not create thumbnail image.");
+        }
+
+        return URL.createObjectURL(blob);
     }
 
     async function generateProductGallery(artwork, generationId) {
@@ -223,89 +413,47 @@
 
                 const image = document.getElementById(product.image);
                 const status = document.getElementById(product.status);
-                const module = window[product.api];
 
-                if (!image || !status || !module ||
-                    typeof module.setArtwork !== "function" ||
-                    typeof module.whenArtworkReady !== "function" ||
-                    typeof module.capturePreview !== "function") {
-                    if (status) status.textContent = "Preview unavailable";
-                    continue;
-                }
+                if (!image || !status) continue;
 
                 status.textContent = "Preparing " + product.name + "...";
 
-                // Only one product viewer is visible while its thumbnail is captured.
-                showGalleryProductViewer(product.viewer);
+                try {
+                    const thumbnailURL = await makeSmallThumbnail(product.src, product.name);
 
-                productMockup.hidden = false;
-                if (placeholder) placeholder.hidden = true;
-                productImage.hidden = true;
-                if (dynamicMockupImage) dynamicMockupImage.hidden = true;
-                canvas.hidden = true;
+                    if (generationId !== galleryGenerationId) {
+                        URL.revokeObjectURL(thumbnailURL);
+                        return;
+                    }
 
-                module.setVisible?.(true);
-                module.setArtwork(artwork);
-                artworkAppliedToModules.set(module, artwork);
+                    galleryThumbnailURLs.add(thumbnailURL);
+                    image.src = thumbnailURL;
+                    image.hidden = false;
 
-                const artworkApplied = await module.whenArtworkReady();
+                    status.textContent = "Preview ready";
+                    completed++;
+                } catch (error) {
+                    console.error(
+                        "SELFII: Could not prepare " + product.name,
+                        error
+                    );
 
-                if (generationId !== galleryGenerationId) return;
-
-                if (!artworkApplied) {
                     status.textContent = "Preview unavailable";
-                    continue;
                 }
-
-                // Allow the visible viewer to render before capturing it.
-                await waitForAnimationFrame();
-
-                if (generationId !== galleryGenerationId) return;
-
-                const capturedImage = await module.capturePreview();
-
-                if (generationId !== galleryGenerationId) return;
-
-                if (!capturedImage) {
-                    status.textContent = "Preview unavailable";
-                    continue;
-                }
-
-                // Convert immediately to a small JPEG instead of retaining full PNG captures.
-                const thumbnailURL = await makeSmallThumbnail(capturedImage);
-
-                if (generationId !== galleryGenerationId) {
-                    if (thumbnailURL) URL.revokeObjectURL(thumbnailURL);
-                    return;
-                }
-
-                if (!thumbnailURL) {
-                    status.textContent = "Could not create thumbnail";
-                    continue;
-                }
-
-                galleryThumbnailURLs.add(thumbnailURL);
-                image.src = thumbnailURL;
-                image.hidden = false;
-                status.textContent = "Preview ready";
-                completed++;
-
-                // Give the browser a chance to release temporary image memory.
-                await waitForAnimationFrame();
             }
 
             if (generationId === galleryGenerationId && galleryStatus) {
                 galleryStatus.textContent =
                     completed === galleryProducts.length
                         ? "All six product previews are ready. Choose your product."
-                        : `${completed} of 6 product previews are ready. Choose a product to continue.`;
+                        : `${completed} of 6 product previews are ready.`;
             }
         } catch (error) {
             console.error("SELFII gallery generation failed:", error);
 
             if (generationId === galleryGenerationId && galleryStatus) {
                 galleryStatus.textContent =
-                    "Some previews could not be generated. You can still select a product.";
+                    "Some previews could not be generated.";
             }
         } finally {
             if (generationId === galleryGenerationId) {
@@ -332,19 +480,20 @@
     function drawArtwork() {
         if (!artworkReady || !previewImage.naturalWidth) return;
 
-        const position = placements[placementSelect.value] || placements.Front;
-        const maxWidth = canvas.width * position.width;
-        const maxHeight = 180;
-
-        const scale = Math.min(
-            maxWidth / previewImage.naturalWidth,
-            maxHeight / previewImage.naturalHeight
+        const imageScale = Math.min(
+            canvas.width / productImage.naturalWidth,
+            canvas.height / productImage.naturalHeight
         );
 
-        const width = previewImage.naturalWidth * scale;
-        const height = previewImage.naturalHeight * scale;
-        const x = canvas.width * position.x - width / 2;
-        const y = canvas.height * position.y - height / 2;
+        const imageWidth = productImage.naturalWidth * imageScale;
+        const imageHeight = productImage.naturalHeight * imageScale;
+
+        const bounds = {
+            x: (canvas.width - imageWidth) / 2,
+            y: (canvas.height - imageHeight) / 2,
+            width: imageWidth,
+            height: imageHeight
+        };
 
         const method = getProductionMethod();
 
@@ -362,7 +511,7 @@
             context.shadowOffsetY = 1;
         }
 
-        context.drawImage(previewImage, x, y, width, height);
+        drawArtworkInArea(context, previewImage, productSelect.value, bounds);
         context.restore();
     }
 
@@ -377,86 +526,18 @@
         drawArtwork();
     }
 
-    let artworkAppliedToModules = new WeakMap();
-
     function updateProductPreview() {
         const product = productSelect.value;
-        const use3DPreview = product === "T-shirt";
-        const useMug3DPreview = product === "Mug";
-        const useCap3DPreview = product === "Cap";
-        const useFrame3DPreview = product === "Picture Frame";
-        const useTote3DPreview = product === "Tote bag";
-        const usePillow3DPreview = product === "Pillow";
 
-        if (canvas) canvas.hidden =
-            use3DPreview || useMug3DPreview || useCap3DPreview || useFrame3DPreview || useTote3DPreview || usePillow3DPreview;
+        const selectedMockup = galleryProducts.find(
+            item => item.name === product
+        );
 
-        window.SELFII_3D_TSHIRT?.setVisible(use3DPreview);
-        window.SELFII_3D_MUG?.setVisible(useMug3DPreview);
-        window.SELFII_3D_CAP?.setVisible(useCap3DPreview);
-        window.SELFII_3D_FRAME?.setVisible(useFrame3DPreview);
-        window.SELFII_3D_TOTE?.setVisible(useTote3DPreview);
-        window.SELFII_3D_PILLOW?.setVisible(usePillow3DPreview);
-
-        const selected3DModule = {
-            "T-shirt": window.SELFII_3D_TSHIRT,
-            "Mug": window.SELFII_3D_MUG,
-            "Cap": window.SELFII_3D_CAP,
-            "Picture Frame": window.SELFII_3D_FRAME,
-            "Tote bag": window.SELFII_3D_TOTE,
-            "Pillow": window.SELFII_3D_PILLOW
-        }[product];
-
-        if (
-            uploadedArtwork &&
-            !galleryGenerating &&
-            selected3DModule &&
-            artworkAppliedToModules.get(selected3DModule) !== uploadedArtwork
-        ) {
-            selected3DModule.setArtwork(uploadedArtwork);
-            artworkAppliedToModules.set(selected3DModule, uploadedArtwork);
-        }
-
-        // Enforce one visible 3D product viewer at a time.
-        [
-            ["studio3DViewer", use3DPreview],
-            ["studio3DMugViewer", useMug3DPreview],
-            ["studio3DCapViewer", useCap3DPreview],
-            ["studio3DFrameViewer", useFrame3DPreview],
-            ["studio3DToteViewer", useTote3DPreview],
-            ["studio3DPillowViewer", usePillow3DPreview]
-        ].forEach(([id, visible]) => {
-            const viewer = document.getElementById(id);
-            if (!viewer) return;
-            viewer.hidden = !visible;
-            viewer.style.display = visible ? "block" : "none";
-        });
-
-        if (useMug3DPreview || useFrame3DPreview || useTote3DPreview || usePillow3DPreview) {
-            productMockup.hidden = false;
-            if (placeholder) placeholder.hidden = true;
-            productImage.hidden = true;
-            if (dynamicMockupImage) dynamicMockupImage.hidden = true;
-            updatePreviewStatus();
-            return;
-        }
-
-        const image = productImages[product];
+        const image = selectedMockup?.src || productImages[product];
 
         if (!image) {
-            if (["T-shirt", "Hoodie", "Cap", "Mug", "Tote bag", "Picture Frame"].includes(product)) {
-                productMockup.hidden = false;
-
-                if (placeholder) {
-                    placeholder.hidden = true;
-                }
-
-                productImage.hidden = true;
-                updatePreviewStatus();
-                return;
-            }
-
             productMockup.hidden = true;
+            canvas.hidden = true;
 
             if (placeholder) {
                 placeholder.hidden = false;
@@ -477,9 +558,18 @@
             placeholder.hidden = true;
         }
 
+        productImage.hidden = true;
+        canvas.hidden = false;
+
+        if (dynamicMockupImage) {
+            dynamicMockupImage.hidden = true;
+        }
+
         productImage.onload = renderCanvas;
+
         productImage.onerror = () => {
             console.error("SELFII: Could not load product mockup:", image);
+
             if (previewStatus) {
                 previewStatus.textContent = "Could not load product mockup";
             }
@@ -519,7 +609,6 @@
 
         galleryGenerationId++;
         galleryGenerating = false;
-        artworkAppliedToModules = new WeakMap();
         prepareProductGallery();
 
         if (faceCheckStatus) {
@@ -625,7 +714,7 @@
             productSelect.value = button.dataset.selectProduct;
             productSelect.dispatchEvent(new Event("change", { bubbles: true }));
 
-            // T-shirt customers see the interactive 3D design preview first.
+            // Customers see their 2D product preview first.
             if (["T-shirt", "Mug", "Cap", "Picture Frame", "Tote bag", "Pillow"].includes(button.dataset.selectProduct)) {
                 if (previewPanel) previewPanel.hidden = false;
                 if (orderPanel) orderPanel.hidden = true;
