@@ -23,6 +23,42 @@
     const gallery = document.getElementById("studioMockupGallery");
     const previewPanel = document.querySelector(".design-studio-preview");
     const galleryStatus = document.getElementById("studioGalleryStatus");
+    const colourControl = document.getElementById("studioColourControl");
+    const productColourSelect = document.getElementById("studioProductColour");
+
+    const productColourImages = {
+        "T-shirt": {
+            black: "../assets/images/01-black-tshirt.png",
+            red: "../assets/images/colour-variants/tshirt-red.png",
+            "royal-blue": "../assets/images/colour-variants/tshirt-royal-blue.png",
+            white: "../assets/images/colour-variants/tshirt-white.png"
+        },
+        "Cap": {
+            black: "../assets/images/colour-variants/cap-black.png",
+            red: "../assets/images/colour-variants/cap-red.png",
+            "royal-blue": "../assets/images/colour-variants/cap-royal-blue.png",
+            white: "../assets/images/colour-variants/cap-white.png"
+        },
+        "Mug": {
+            white: "../assets/images/colour-variants/mug-white.png",
+            black: "../assets/images/colour-variants/mug-black.png",
+            red: "../assets/images/colour-variants/mug-red.png",
+            "royal-blue": "../assets/images/colour-variants/mug-royal-blue.png"
+        },
+        "Tote bag": {
+            "natural-canvas": "../assets/images/tote-transparent.png",
+            black: "../assets/images/colour-variants/tote-black.png",
+            red: "../assets/images/colour-variants/tote-red.png",
+            "royal-blue": "../assets/images/colour-variants/tote-royal-blue.png",
+            white: "../assets/images/colour-variants/tote-white.png"
+        },
+        "Pillow": {
+            white: "../assets/images/06-white-square-pillow.png",
+            black: "../assets/images/colour-variants/pillow-black.png",
+            red: "../assets/images/colour-variants/pillow-red.png",
+            "royal-blue": "../assets/images/colour-variants/pillow-royal-blue.png"
+        }
+    };
 
     const galleryProducts = [
         {
@@ -533,7 +569,47 @@
             item => item.name === product
         );
 
-        const image = selectedMockup?.src || productImages[product];
+        const availableColours = productColourImages[product];
+        const image = ["Mug", "Tote bag", "Pillow"].includes(product) && productColourSelect?.dataset.userSelected !== "true"
+            ? selectedMockup?.src || productImages[product]
+            : availableColours && productColourSelect
+                ? availableColours[productColourSelect.value] || selectedMockup?.src || Object.values(availableColours)[0]
+                : selectedMockup?.src || productImages[product];
+
+        if (colourControl) {
+            colourControl.hidden = !availableColours;
+        }
+
+        if (productColourSelect && availableColours) {
+            const options = Object.keys(availableColours);
+            const currentColour =
+                productColourSelect.dataset.userSelected !== "true"
+                    ? (product === "Mug" || product === "Pillow" ? "white" :
+                       product === "Tote bag" ? "natural-canvas" :
+                       productColourSelect.value)
+                    : productColourSelect.value;
+
+            productColourSelect.replaceChildren(
+                ...options.map(colour => {
+                    const option = document.createElement("option");
+                    option.value = colour;
+                    option.textContent = colour
+                        .split("-")
+                        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                        .join(" ");
+                    return option;
+                })
+            );
+
+            productColourSelect.value = options.includes(currentColour)
+                ? currentColour
+                : options[0];
+
+            const label = colourControl?.querySelector("label");
+            if (label) {
+                label.textContent = product + " colour";
+            }
+        }
 
         if (!image) {
             productMockup.hidden = true;
@@ -690,7 +766,15 @@
         }
     });
 
+    if (productColourSelect) {
+        productColourSelect.addEventListener("change", () => {
+            productColourSelect.dataset.userSelected = "true";
+            updateProductPreview();
+        });
+    }
+
     productSelect.addEventListener("change", () => {
+        productColourSelect.dataset.userSelected = "false";
         updateProductPreview();
 
         document.querySelectorAll(".studio-gallery-card").forEach((card) => {
@@ -847,6 +931,60 @@
             status.textContent = requestId
                 ? `Your print request was submitted successfully. Reference: ${requestId}`
                 : "Your print request was submitted successfully. SELFII will contact you soon.";
+
+            const confirmation = document.getElementById("studioOrderConfirmation");
+            const confirmationReference = document.getElementById("studioConfirmationReference");
+            const confirmationPreview = document.getElementById("studioConfirmationPreview");
+            const confirmationDetails = document.getElementById("studioConfirmationDetails");
+
+            if (confirmation && confirmationPreview && confirmationDetails) {
+                confirmationReference.textContent = requestId
+                    ? `Order reference: ${requestId}`
+                    : "Your request has been received.";
+
+                confirmationPreview.replaceChildren();
+
+                if (canvas.width && canvas.height) {
+                    try {
+                        const preview = document.createElement("img");
+                        preview.src = canvas.toDataURL("image/png");
+                        preview.alt = `Your ${productSelect.value} print design preview`;
+                        preview.className = "studio-confirmation-image";
+                        confirmationPreview.appendChild(preview);
+                    } catch (previewError) {
+                        console.warn("SELFII: Could not capture the design preview:", previewError);
+                    }
+                }
+
+                const details = [
+                    ["Customer", document.getElementById("studioCustomerName").value.trim()],
+                    ["Email", document.getElementById("studioCustomerEmail").value.trim()],
+                    ["Phone", document.getElementById("studioCustomerPhone").value.trim()],
+                    ["Product", productSelect.value],
+                    ["Colour", productColourSelect?.selectedOptions[0]?.textContent || "Default colour"],
+                    ["Print position", placementSelect.value],
+                    ["Quantity", document.getElementById("studioQuantity").value],
+                    ["Item supply", document.getElementById("studioSupplyOption").selectedOptions[0]?.textContent || ""],
+                    ["Purpose", document.getElementById("studioPurpose").value],
+                    ["Preferred date", preferredDate || "Not specified"],
+                    ["Print method", methodLabels[selectedMethod] || "DTG printing"],
+                    ["Instructions", document.getElementById("studioDesignDetails").value.trim()]
+                ];
+
+                confirmationDetails.replaceChildren();
+
+                details.forEach(([label, value]) => {
+                    const row = document.createElement("p");
+                    const heading = document.createElement("strong");
+                    heading.textContent = `${label}: `;
+                    row.append(heading, document.createTextNode(value));
+                    confirmationDetails.appendChild(row);
+                });
+
+                orderForm.hidden = true;
+                confirmation.hidden = false;
+                confirmation.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
 
             orderSubmit.textContent = "Request submitted";
         } catch (error) {

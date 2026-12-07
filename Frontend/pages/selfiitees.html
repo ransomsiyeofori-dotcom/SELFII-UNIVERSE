@@ -158,15 +158,22 @@
 
                     
 
-                    <select id="studioPlacement" hidden>
-                        <option value="Front" selected>Front</option>
-                    </select>
+
                 </div>
 
                 <div class="design-studio-preview" hidden>
                     <div class="studio-preview-top">
                         <span class="eyebrow">YOUR DESIGN PREVIEW</span>
                         <span class="studio-preview-status" id="studioPreviewStatus">Waiting for artwork</span>
+                    </div>
+                    <div class="studio-colour-control" id="studioColourControl" hidden>
+                        <label for="studioProductColour">T-shirt colour</label>
+                        <select id="studioProductColour">
+                            <option value="black">Black</option>
+                            <option value="red">Red</option>
+                            <option value="royal-blue">Royal Blue</option>
+                            <option value="white">White</option>
+                        </select>
                     </div>
                     <div class="studio-preview-stage" id="studioPreviewStage">
                         <div class="studio-preview-placeholder" id="studioPreviewPlaceholder">
@@ -280,6 +287,13 @@
                         <input type="tel" id="studioCustomerPhone" name="customerPhone"
                             placeholder="Your phone number" minlength="7" maxlength="25" required>
 
+                        <label for="studioPlacement">Print position</label>
+                        <select id="studioPlacement" name="placement" required>
+                            <option value="Front" selected>Front</option>
+                            <option value="Back">Back</option>
+                            <option value="Front and Back">Front and Back</option>
+                        </select>
+
                         <label for="studioSupplyOption">Who will supply the product?</label>
                         <select id="studioSupplyOption" name="supplyOption" required>
                             <option value="customer-item">I'll provide my own item</option>
@@ -321,6 +335,14 @@
                             Back to design preview
                         </button>
                     </form>
+
+                    <section id="studioOrderConfirmation" class="studio-order-confirmation" hidden
+                        aria-labelledby="studioConfirmationTitle">
+                        <h3 id="studioConfirmationTitle">Your print request is confirmed</h3>
+                        <p id="studioConfirmationReference"></p>
+                        <div id="studioConfirmationPreview"></div>
+                        <div id="studioConfirmationDetails"></div>
+                    </section>
                 </div>
             </div>
         </section>
