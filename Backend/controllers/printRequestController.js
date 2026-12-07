@@ -176,7 +176,9 @@ exports.createPrintRequest = async (req, res, next) => {
 
         if (req.file) {
             const expectedExtension = ALLOWED_ARTWORK_TYPES[req.file.mimetype];
-            const originalName = cleanString(req.file.originalname, 200);
+            const originalName = typeof req.file.originalname === 'string'
+                ? req.file.originalname.trim()
+                : '';
             const actualExtension = originalName.includes('.')
                 ? originalName.split('.').pop().toLowerCase()
                 : '';
