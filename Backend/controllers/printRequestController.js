@@ -167,6 +167,13 @@ exports.createPrintRequest = async (req, res, next) => {
             preferredDate = dateCheck;
         }
 
+        console.log("PRINT ARTWORK DEBUG:", {
+            originalname: req.file?.originalname,
+            mimetype: req.file?.mimetype,
+            size: req.file?.size,
+            bufferLength: req.file?.buffer?.length
+        });
+
         if (req.file) {
             const expectedExtension = ALLOWED_ARTWORK_TYPES[req.file.mimetype];
             const originalName = cleanString(req.file.originalname, 200);
