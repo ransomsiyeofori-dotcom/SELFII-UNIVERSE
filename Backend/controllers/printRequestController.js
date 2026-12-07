@@ -181,6 +181,13 @@ exports.createPrintRequest = async (req, res, next) => {
                 ? originalName.split('.').pop().toLowerCase()
                 : '';
 
+            console.log("PRINT ARTWORK VALIDATION:", {
+                expectedExtension,
+                actualExtension,
+                signatureValid: hasValidFileSignature(req.file.buffer, req.file.mimetype),
+                firstBytes: req.file.buffer.subarray(0, 12).toString("hex")
+            });
+
             if (
                 !expectedExtension ||
                 actualExtension !== expectedExtension &&
